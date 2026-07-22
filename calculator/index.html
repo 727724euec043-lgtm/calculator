@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Calculator</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #4b6cb7, #182848);
+      color: #eef2ff;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .calculator {
+      width: min(360px, 100%);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    .calculator__display {
+      padding: 24px;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .calculator__output {
+      font-size: 2.8rem;
+      line-height: 1;
+      word-break: break-all;
+      letter-spacing: -0.04em;
+    }
+    .calculator__buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 20px 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+      color: #eef2ff;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .btn--operator {
+      background: rgba(146, 109, 255, 0.95);
+      color: white;
+    }
+    .btn--operator:hover {
+      background: rgba(146, 109, 255, 1);
+    }
+    .btn--wide {
+      grid-column: span 2;
+    }
+    .btn--danger {
+      background: rgba(255, 86, 110, 0.95);
+      color: white;
+    }
+    .btn--danger:hover {
+      background: rgba(255, 86, 110, 1);
+    }
+    .btn--secondary {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="calculator__display">
+      <div id="expression" class="calculator__output">0</div>
+    </div>
+    <div class="calculator__buttons">
+      <button class="btn btn--danger" data-action="clear">C</button>
+      <button class="btn btn--secondary" data-action="delete">⌫</button>
+      <button class="btn btn--secondary" data-action="percent">%</button>
+      <button class="btn btn--operator" data-value="/">÷</button>
+
+      <button class="btn" data-value="7">7</button>
+      <button class="btn" data-value="8">8</button>
+      <button class="btn" data-value="9">9</button>
+      <button class="btn btn--operator" data-value="*">×</button>
+
+      <button class="btn" data-value="4">4</button>
+      <button class="btn" data-value="5">5</button>
+      <button class="btn" data-value="6">6</button>
+      <button class="btn btn--operator" data-value="-">−</button>
+
+      <button class="btn" data-value="1">1</button>
+      <button class="btn" data-value="2">2</button>
+      <button class="btn" data-value="3">3</button>
+      <button class="btn btn--operator" data-value="+">+</button>
+
+      <button class="btn btn--wide" data-value="0">0</button>
+      <button class="btn" data-value=".">.</button>
+      <button class="btn btn--operator" data-action="calculate">=</button>
+    </div>
+  </div>
+
+  <script>
+    const expressionEl = document.getElementById('expression');
+    let expression = '';
+
+    const updateDisplay = () => {
+      expressionEl.textContent = expression || '0';
+    };
+
+    const appendValue = value => {
+      if (value === '.' && expression.slice(-1) === '.') return;
+      if (['+', '-', '*', '/'].includes(value)) {
+        if (!expression || ['+', '-', '*', '/'].includes(expression.slice(-1))) {
+          expression = expression.slice(0, -1);
+        }
+      }
+      expression += value;
+      updateDisplay();
+    };
+
+    const calculate = () => {
+      if (!expression) return;
+      const sanitized = expression.replace(/×/g, '*').replace(/÷/g, '/');
+      try {
+        const result = Function(`"use strict"; return (${sanitized})`)();
+        expression = String(result);
+      } catch (error) {
+        expression = 'Error';
+      }
+      updateDisplay();
+    };
+
+    const clearExpression = () => {
+      expression = '';
+      updateDisplay();
+    };
+
+    const deleteLast = () => {
+      expression = expression.slice(0, -1);
+      updateDisplay();
+    };
+
+    const applyPercent = () => {
+      if (!expression) return;
+      try {
+        const value = Function(`"use strict"; return (${expression})`)();
+        expression = String(value / 100);
+      } catch (error) {
+        expression = 'Error';
+      }
+      updateDisplay();
+    };
+
+    document.querySelectorAll('.btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+
+        if (action === 'clear') {
+          clearExpression();
+          return;
+        }
+
+        if (action === 'delete') {
+          deleteLast();
+          return;
+        }
+
+        if (action === 'calculate') {
+          calculate();
+          return;
+        }
+
+        if (action === 'percent') {
+          applyPercent();
+          return;
+        }
+
+        appendValue(value);
+      });
+    });
+  </script>
+</body>
+</html>
+
